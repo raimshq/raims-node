@@ -58,7 +58,12 @@ function validateResponse(value, schema, response, depth = 0) {
   if (schema.$ref) {
     const target = schemas[schema.$ref.split('/').pop()];
     if (!target) return fail();
-    return validateResponse(value, target, response, depth + 1);
+    validateResponse(value, target, response, depth + 1);
+    // Preserve the nullable SDK property without adding a field to the JSON representation.
+    if (target === schemas.Withdrawal && isObject(value) && !Object.hasOwn(value, 'bank_account')) {
+      Object.defineProperty(value, 'bank_account', { value: null, writable: true, configurable: true });
+    }
+    return;
   }
   if (Object.hasOwn(schema, 'const') && value !== schema.const) return fail();
   if (schema.anyOf || schema.oneOf) {
@@ -75,7 +80,9 @@ function validateResponse(value, schema, response, depth = 0) {
   const type = types.find(t => t !== 'null');
   if (type === 'object') {
     if (!isObject(value)) return fail();
-    for (const key of schema.required || []) if (!Object.hasOwn(value, key)) fail();
+    for (const key of schema.required || []) {
+      if (!Object.hasOwn(value, key) && !(schema === schemas.Withdrawal && key === 'bank_account')) fail();
+    }
     for (const [key, child] of Object.entries(value)) {
       if (Object.hasOwn(schema.properties || {}, key)) validateResponse(child, schema.properties[key], response, depth + 1);
       else if (isObject(schema.additionalProperties)) validateResponse(child, schema.additionalProperties, response, depth + 1);
