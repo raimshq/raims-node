@@ -10,7 +10,7 @@ const bytes = fs.readFileSync(path.join(root, 'contracts/openapi.json'));
 if (createHash('sha256').update(bytes).digest('hex') !== source.sha256) throw new Error('Pinned OpenAPI checksum does not match source.json.');
 const spec = JSON.parse(bytes);
 const services = JSON.parse(read('contracts/service-map.json'));
-const schemaKeys = new Set(['$ref', 'type', 'format', 'properties', 'required', 'items', 'additionalProperties', 'anyOf', 'oneOf', 'allOf', 'enum', 'const', 'nullable']);
+const schemaKeys = new Set(['$ref', 'type', 'format', 'properties', 'required', 'items', 'additionalProperties', 'anyOf', 'oneOf', 'allOf', 'not', 'enum', 'const', 'nullable']);
 const identifier = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const schemas = spec.components.schemas;
 const operations = {};
@@ -25,9 +25,9 @@ function resolve(value) {
   return result;
 }
 
-function validateSchemaShape(schema, location) {
+function validateSchemaShape(schema, location, predicate = false) {
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)) throw new Error(`Unsupported schema at ${location}.`);
-  const structural = ['type', 'properties', 'required', 'items', 'additionalProperties', 'anyOf', 'oneOf', 'allOf', 'enum', 'const', 'nullable'];
+  const structural = ['type', 'properties', 'required', 'items', 'additionalProperties', 'anyOf', 'oneOf', 'allOf', 'not', 'enum', 'const', 'nullable'];
   if (Object.hasOwn(schema, 'oneOf')) {
     if (Object.keys(schema).length !== 1 || !Array.isArray(schema.oneOf) || schema.oneOf.length < 2 ||
         schema.oneOf.some(branch => !branch || Object.keys(branch).length !== 2 || branch.type !== 'string' || typeof branch.pattern !== 'string')) {
@@ -45,28 +45,32 @@ function validateSchemaShape(schema, location) {
     resolve(schema);
     return;
   }
+  if (Object.hasOwn(schema, 'not')) validateSchemaShape(schema.not, `${location}.not`, true);
   if (schema.anyOf) {
-    if (!Array.isArray(schema.anyOf) || schema.anyOf.length === 0 ||
-        structural.some(key => key !== 'anyOf' && Object.hasOwn(schema, key))) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (!Array.isArray(schema.anyOf) || schema.anyOf.length === 0 || structural.some(key =>
+      !['anyOf', 'type'].includes(key) && Object.hasOwn(schema, key)) ||
+      (schema.type && schema.anyOf.some(branch => !types.includes(branch?.type)))) {
       throw new Error(`Unsupported union structure at ${location}.`);
     }
-    schema.anyOf.forEach((variant, index) => validateSchemaShape(variant, `${location}.anyOf[${index}]`));
+    schema.anyOf.forEach((variant, index) => validateSchemaShape(variant, `${location}.anyOf[${index}]`, predicate));
     return;
   }
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   const allowed = ['object', 'array', 'string', 'integer', 'number', 'boolean', 'null'];
-  if (!types.length || new Set(types).size !== types.length || types.some(type => !allowed.includes(type)) ||
-      types.filter(type => type !== 'null').length > 1) {
+  if (!(predicate && schema.type === undefined) &&
+      (!types.length || new Set(types).size !== types.length || types.some(type => !allowed.includes(type)) ||
+      types.filter(type => type !== 'null').length > 1)) {
     throw new Error(`Unsupported schema types at ${location}.`);
   }
   if (Object.hasOwn(schema, 'const') && schema.const !== null && !['string', 'number', 'boolean'].includes(typeof schema.const)) {
     throw new Error(`Only scalar const values are supported at ${location}.`);
   }
-  if (types.includes('array')) {
+  if (types.includes('array') && (schema.items || !predicate)) {
     if (!schema.items || Array.isArray(schema.items)) throw new Error(`Unsupported array items at ${location}.`);
     validateSchemaShape(schema.items, `${location}.items`);
   }
-  for (const [name, child] of Object.entries(schema.properties || {})) validateSchemaShape(child, `${location}.${name}`);
+  for (const [name, child] of Object.entries(schema.properties || {})) validateSchemaShape(child, `${location}.${name}`, predicate);
   if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
     validateSchemaShape(schema.additionalProperties, `${location}.additionalProperties`);
   }
@@ -74,14 +78,14 @@ function validateSchemaShape(schema, location) {
 
 for (const [name, schema] of Object.entries(schemas)) validateSchemaShape(schema, name);
 
-function compact(value) {
-  if (Array.isArray(value)) return value.map(compact);
+function compact(value, predicate = false) {
+  if (Array.isArray(value)) return value.map(child => compact(child, predicate));
   if (value === null || typeof value !== 'object') return value;
   const result = {};
   for (const [key, child] of Object.entries(value)) {
-    if (!schemaKeys.has(key)) continue;
-    if (key === 'properties') result[key] = Object.fromEntries(Object.entries(child).map(([n, s]) => [n, compact(s)]));
-    else result[key] = compact(child);
+    if (!schemaKeys.has(key) && !(predicate && ['pattern', 'maxLength'].includes(key))) continue;
+    if (key === 'properties') result[key] = Object.fromEntries(Object.entries(child).map(([n, s]) => [n, compact(s, predicate)]));
+    else result[key] = compact(child, predicate || key === 'not' || key === 'anyOf' && value.type !== undefined);
   }
   return result;
 }
@@ -93,7 +97,7 @@ function typeFor(schema, input = false) {
     return publicName(schema.$ref.split('/').pop());
   }
   if (schema.oneOf) return 'string';
-  if (schema.anyOf) return schema.anyOf.map(s => `(${typeFor(s, input)})`).join(' | ');
+  if (schema.anyOf && !schema.type) return schema.anyOf.map(s => `(${typeFor(s, input)})`).join(' | ');
   if (schema.allOf) return schema.allOf.map(s => `(${typeFor(s, input)})`).join(' & ');
   if (Array.isArray(schema.type)) return schema.type.map(type => typeFor({ ...schema, type }, input)).join(' | ');
   if (schema.type === 'null') return 'null';
@@ -160,6 +164,10 @@ for (const [template, item] of Object.entries(spec.paths)) {
       maxBodyBytes: op['x-raims-max-body-bytes'] ?? null, responses: Object.fromEntries(Object.entries(responses).map(([status, schema]) => [status, schema && compact(schema)])), paginated,
       _params: bodySchema || querySchema, _required: bodySchema ? Boolean(resolve(bodySchema).required?.length) : Boolean(querySchema.required.length),
       _responseSchemas: responses, _summary: op.summary || op.operationId };
+    const body = resolve(bodySchema);
+    if (body?.not || Object.values(body?.properties || {}).some(property => property.type && property.anyOf)) {
+      operations[op.operationId].bodySchema = compact(bodySchema);
+    }
   }
 }
 

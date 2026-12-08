@@ -59,10 +59,6 @@ function validateResponse(value, schema, response, depth = 0) {
     const target = schemas[schema.$ref.split('/').pop()];
     if (!target) return fail();
     validateResponse(value, target, response, depth + 1);
-    // Preserve the nullable SDK property without adding a field to the JSON representation.
-    if (target === schemas.Withdrawal && isObject(value) && !Object.hasOwn(value, 'bank_account')) {
-      Object.defineProperty(value, 'bank_account', { value: null, writable: true, configurable: true });
-    }
     return;
   }
   if (Object.hasOwn(schema, 'const') && value !== schema.const) return fail();
@@ -81,7 +77,7 @@ function validateResponse(value, schema, response, depth = 0) {
   if (type === 'object') {
     if (!isObject(value)) return fail();
     for (const key of schema.required || []) {
-      if (!Object.hasOwn(value, key) && !(schema === schemas.Withdrawal && key === 'bank_account')) fail();
+      if (!Object.hasOwn(value, key)) fail();
     }
     for (const [key, child] of Object.entries(value)) {
       if (Object.hasOwn(schema.properties || {}, key)) validateResponse(child, schema.properties[key], response, depth + 1);
@@ -95,6 +91,37 @@ function validateResponse(value, schema, response, depth = 0) {
   else if (type === 'string' || type === 'boolean') { if (typeof value !== type) fail(); }
   else if (type === 'null') fail();
   // Future fields and enum values are preserved; business validation belongs to the API.
+}
+
+function matchesPredicate(value, schema) {
+  if (schema.type) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+    if (!types.includes(type) && !(types.includes('integer') && Number.isSafeInteger(value))) return false;
+  }
+  if (Object.hasOwn(schema, 'const') && value !== schema.const) return false;
+  if (typeof value === 'string') {
+    const text = schema.format === 'uri' ? value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '') : value;
+    if (schema.pattern && !new RegExp(schema.pattern, 'u').test(value)) return false;
+    if (schema.maxLength !== undefined && [...text].length > schema.maxLength) return false;
+    if (schema.format === 'uri' && (/[\x00-\x20\x7f]/.test(text) || !URL.canParse(text))) return false;
+  }
+  if (isObject(value)) {
+    if (schema.required?.some(key => !Object.hasOwn(value, key))) return false;
+    if (Object.entries(schema.properties || {}).some(([key, child]) => Object.hasOwn(value, key) && !matchesPredicate(value[key], child))) return false;
+  }
+  if (schema.not && matchesPredicate(value, schema.not)) return false;
+  return !schema.anyOf || schema.anyOf.some(branch => matchesPredicate(value, branch));
+}
+
+function validateRequestPredicates(value, schema) {
+  const target = schema.$ref ? schemas[schema.$ref.split('/').pop()] : schema;
+  if (target.not && matchesPredicate(value, target.not)) throw new TypeError('Request parameters contain incompatible fields.');
+  for (const [key, property] of Object.entries(target.properties || {})) {
+    if (property.type && property.anyOf && Object.hasOwn(value, key) && !matchesPredicate(value[key], property)) {
+      throw new TypeError(`Request field ${key} does not match the published contract.`);
+    }
+  }
 }
 
 function serializeParams(value) {
@@ -155,4 +182,4 @@ function serializeParams(value) {
   return JSON.stringify(visit(value, 0));
 }
 
-module.exports = { isObject, assertOptions, boundedInteger, parseJson, validateResponse, serializeParams };
+module.exports = { isObject, assertOptions, boundedInteger, parseJson, validateResponse, validateRequestPredicates, serializeParams };

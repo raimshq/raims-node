@@ -4,7 +4,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { AsyncLocalStorage } = require('node:async_hooks');
 const errors = require('./errors.cjs');
 const { version } = require('../package.json');
-const { assertOptions, boundedInteger, isObject, parseJson, serializeParams, validateResponse } = require('./validation.cjs');
+const { assertOptions, boundedInteger, isObject, parseJson, serializeParams, validateRequestPredicates, validateResponse } = require('./validation.cjs');
 const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 
@@ -120,6 +120,7 @@ class Requestor {
     if (operation.body) {
       body = serialized;
       if (operation.maxBodyBytes && Buffer.byteLength(body) > operation.maxBodyBytes) throw new TypeError('Request body exceeds the published size limit.');
+      if (operation.bodySchema) validateRequestPredicates(snapshot, operation.bodySchema);
       headers['Content-Type'] = 'application/json';
     } else {
       const query = new URLSearchParams();
