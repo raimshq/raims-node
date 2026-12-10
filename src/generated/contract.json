@@ -1,7 +1,7 @@
 {
   "source": {
-    "revision": "769464a01df4a36b790cc995e312f5d9d12ab67e",
-    "sha256": "5def91da53c7f6415c77a93b95d33c3a9a01e6cc026e5f65d6914ccb2c9f2f7b"
+    "revision": "2baeeae3fbd0d19bf10afa008ae7c050b5647bcb",
+    "sha256": "159a93fb2611e79e948afceee261e03b282e1e5007df471e158648061a9cfb8a"
   },
   "services": {
     "accounts": {
@@ -1968,6 +1968,38 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "payment_link_id": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "customer_id": {
+              "type": "string"
+            },
+            "payment_method_types": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              }
             }
           },
           "required": [
@@ -2024,12 +2056,42 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "integration_reference_cleared": {
+              "type": "boolean",
+              "const": true
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "description",
+                  "external_reference",
+                  "metadata"
+                ]
+              }
             }
           },
           "required": [
             "object",
             "id"
-          ]
+          ],
+          "not": {
+            "required": [
+              "integration_reference",
+              "integration_reference_cleared"
+            ]
+          }
         }
       },
       "required": [
@@ -2073,30 +2135,93 @@
               "type": "string"
             },
             "payment_method": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "enum": [
                 "pix",
                 "boleto",
                 "credit_card",
-                "debit"
+                "debit",
+                null
               ]
             },
             "statement_id": {
               "type": "string"
             },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
             "paid_amount_cents": {
               "type": "integer",
               "format": "int64"
             },
+            "fee_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "net_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_statement_id": {
+              "type": "string"
+            },
+            "payment_link_id": {
+              "type": "string"
+            },
+            "end_to_end_id": {
+              "type": "string"
+            },
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "customer_id": {
+              "type": "string"
+            },
+            "effective_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
-          ]
+            "id",
+            "payment_method",
+            "paid_amount_cents",
+            "currency"
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "end_to_end_id",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -2105,7 +2230,36 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "end_to_end_id"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "fee_cents"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "ChargeExpiredWebhookEvent": {
       "type": "object",
@@ -2147,6 +2301,22 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -2202,6 +2372,32 @@
                 "boleto",
                 "credit_card",
                 "debit"
+              ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "failure_reason_code": {
+              "type": "string"
+            },
+            "cancellation_reason": {
+              "type": "string",
+              "enum": [
+                "MERCHANT_REQUESTED",
+                "BOLETO_WRITTEN_OFF"
               ]
             }
           },
@@ -2259,6 +2455,25 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "failure_reason_code": {
+              "type": "string"
             }
           },
           "required": [
@@ -2326,11 +2541,18 @@
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "charge_id",
+            "amount_cents",
+            "currency"
           ]
         }
       },
@@ -2393,15 +2615,56 @@
               "type": "integer",
               "format": "int64"
             },
+            "refund_end_to_end_id": {
+              "type": "string"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
+            "refunded_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "remaining_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
-          ]
+            "id",
+            "charge_id",
+            "amount_cents",
+            "currency"
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "refund_end_to_end_id",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -2410,7 +2673,26 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "refund_end_to_end_id"
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "RefundFailedWebhookEvent": {
       "type": "object",
@@ -2464,6 +2746,10 @@
               "type": "string",
               "const": "BRL"
             },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
             "failure_reason_code": {
               "type": "string",
               "enum": [
@@ -2477,7 +2763,10 @@
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "charge_id",
+            "amount_cents",
+            "currency"
           ]
         }
       },
@@ -2573,11 +2862,37 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "gross_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "net_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "destination_id": {
+              "type": "string"
+            },
+            "automatic": {
+              "type": "boolean"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "gross_amount_cents",
+            "fee_cents",
+            "net_amount_cents",
+            "currency"
           ]
         }
       },
@@ -2626,12 +2941,76 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "statement_id": {
+              "type": "string"
+            },
+            "end_to_end_id": {
+              "type": "string"
+            },
+            "gross_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "net_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "destination_id": {
+              "type": "string"
+            },
+            "automatic": {
+              "type": "boolean"
+            },
+            "requested_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "accepted_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "effective_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
-          ]
+            "id",
+            "gross_amount_cents",
+            "fee_cents",
+            "net_amount_cents",
+            "currency"
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "end_to_end_id",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -2679,11 +3058,63 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "gross_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "net_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "destination_id": {
+              "type": "string"
+            },
+            "automatic": {
+              "type": "boolean"
+            },
+            "failure_reason_code": {
+              "type": "string",
+              "enum": [
+                "INVALID_PIX_DESTINATION",
+                "INSUFFICIENT_BALANCE",
+                "BLOCKED_BALANCE",
+                "BELOW_MINIMUM_WITHDRAWAL",
+                "ABOVE_MAXIMUM_WITHDRAWAL",
+                "WITHDRAWAL_LIMIT_REACHED",
+                "DUPLICATED_REQUEST",
+                "RISK_POLICY_REJECTED",
+                "WITHDRAWAL_TEMPORARILY_UNAVAILABLE",
+                "BANK_PROCESSING_FAILURE",
+                "BANK_TIMEOUT",
+                "INTERNAL_ERROR",
+                "WITHDRAWAL_FAILURE_REASON_UNAVAILABLE"
+              ]
+            },
+            "requested_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "accepted_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "gross_amount_cents",
+            "fee_cents",
+            "net_amount_cents",
+            "currency"
           ]
         }
       },
@@ -2735,6 +3166,52 @@
             },
             "charge_id": {
               "type": "string"
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "in_analysis",
+                "refund_in_analysis",
+                "closed",
+                "cancelled",
+                "rejected",
+                "failed"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "partially_accepted",
+                "totally_accepted",
+                "rejected"
+              ]
+            },
+            "action_due_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "reason_code": {
+              "type": "integer"
+            },
+            "analysis_deadline_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_request_deadline_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -2791,12 +3268,102 @@
             },
             "charge_id": {
               "type": "string"
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "status",
+                  "charge_id",
+                  "original_end_to_end_id",
+                  "reason_code",
+                  "infraction_result",
+                  "outcome",
+                  "refund_rejection_reason_code",
+                  "action_due_at",
+                  "analysis_deadline_at",
+                  "refund_request_deadline_at"
+                ]
+              }
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "in_analysis",
+                "refund_in_analysis",
+                "closed",
+                "cancelled",
+                "rejected",
+                "failed"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "partially_accepted",
+                "totally_accepted",
+                "rejected"
+              ]
+            },
+            "action_due_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "reason_code": {
+              "type": "integer"
+            },
+            "analysis_deadline_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_request_deadline_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "infraction_result": {
+              "type": "string",
+              "enum": [
+                "agreed",
+                "disagreed"
+              ]
+            },
+            "refund_rejection_reason_code": {
+              "type": "string",
+              "const": "INSUFFICIENT_BALANCE"
             }
           },
           "required": [
             "object",
             "id"
-          ]
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "not": {
+                  "type": "string",
+                  "const": "rejected"
+                }
+              }
+            },
+            "required": [
+              "refund_rejection_reason_code",
+              "outcome"
+            ]
+          }
         }
       },
       "required": [
@@ -2847,12 +3414,76 @@
             },
             "charge_id": {
               "type": "string"
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "in_analysis",
+                "refund_in_analysis",
+                "closed",
+                "cancelled",
+                "rejected",
+                "failed"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "partially_accepted",
+                "totally_accepted",
+                "rejected"
+              ]
+            },
+            "action_due_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "reason_code": {
+              "type": "integer"
+            },
+            "infraction_result": {
+              "type": "string",
+              "enum": [
+                "agreed",
+                "disagreed"
+              ]
+            },
+            "refund_rejection_reason_code": {
+              "type": "string",
+              "const": "INSUFFICIENT_BALANCE"
             }
           },
           "required": [
             "object",
             "id"
-          ]
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "not": {
+                  "type": "string",
+                  "const": "rejected"
+                }
+              }
+            },
+            "required": [
+              "refund_rejection_reason_code",
+              "outcome"
+            ]
+          }
         }
       },
       "required": [
@@ -2907,19 +3538,66 @@
             "statement_id": {
               "type": "string"
             },
+            "refund_end_to_end_id": {
+              "type": "string"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
             "debited_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refunded_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "remaining_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "blocked_delta_cents": {
               "type": "integer",
               "format": "int64"
             },
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "hold_statement_id": {
+              "type": "string"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
-          ]
+            "id",
+            "debited_amount_cents",
+            "currency"
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "refund_end_to_end_id",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -2967,6 +3645,25 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "statement_id": {
+              "type": "string"
+            },
+            "blocked_delta_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "hold_origin": {
+              "type": "string",
+              "const": "med"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -3020,6 +3717,32 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "statement_id": {
+              "type": "string"
+            },
+            "blocked_delta_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "consumed_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "hold_origin": {
+              "type": "string",
+              "const": "med"
+            },
+            "hold_statement_id": {
+              "type": "string"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -3081,19 +3804,38 @@
               "type": "integer",
               "format": "int64"
             },
+            "refund_end_to_end_id": {
+              "type": "string"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
             "currency": {
               "type": "string",
               "const": "BRL"
             },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
+            },
             "statement_type": {
               "type": "integer"
+            },
+            "credit_origin": {
+              "type": "string",
+              "enum": [
+                "ted",
+                "pix_refund"
+              ]
             },
             "reference_type": {
               "type": "integer",
               "enum": [
                 1,
                 2,
-                3
+                3,
+                4,
+                5
               ]
             },
             "reference_id": {
@@ -3106,14 +3848,85 @@
                 },
                 {
                   "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
                 }
               ]
+            },
+            "refund_id": {
+              "type": "string"
+            },
+            "dispute_id": {
+              "type": "string"
+            },
+            "end_to_end_id": {
+              "type": "string"
+            },
+            "hold_statement_id": {
+              "type": "string"
+            },
+            "blocked_delta_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "original_fee_statement_id": {
+              "type": "string"
             }
           },
           "required": [
             "object",
-            "id"
-          ]
+            "id",
+            "amount_cents",
+            "currency",
+            "statement_type",
+            "financial_at"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "refund_id",
+                  "dispute_id"
+                ]
+              },
+              {
+                "required": [
+                  "credit_origin",
+                  "reference_type"
+                ]
+              },
+              {
+                "required": [
+                  "credit_origin",
+                  "reference_id"
+                ]
+              },
+              {
+                "required": [
+                  "credit_origin"
+                ],
+                "properties": {
+                  "statement_type": {
+                    "not": {
+                      "const": 1
+                    }
+                  }
+                }
+              },
+              {
+                "required": [
+                  "credit_origin"
+                ],
+                "properties": {
+                  "amount_cents": {}
+                }
+              }
+            ]
+          }
         }
       },
       "required": [
@@ -3122,7 +3935,48 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "credit_origin"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "original_fee_statement_id"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "end_to_end_id"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "refund_end_to_end_id"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "TedReceivedWebhookEvent": {
       "type": "object",
@@ -3161,6 +4015,21 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "statement_type": {
+              "type": "integer"
             }
           },
           "required": [
@@ -3214,12 +4083,49 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_end_to_end_id": {
+              "type": "string"
+            },
+            "original_end_to_end_id": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "statement_type": {
+              "type": "integer"
             }
           },
           "required": [
             "object",
             "id"
-          ]
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "refund_end_to_end_id",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -3270,6 +4176,26 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "provider_updated_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -3284,7 +4210,26 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "provider_updated_at"
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "PaymentLinkCreatedWebhookEvent": {
       "type": "object",
@@ -3326,6 +4271,22 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "charge_id": {
+              "type": "string"
+            },
+            "is_active": {
+              "type": "boolean"
+            },
+            "payment_method_types": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              }
             }
           },
           "required": [
@@ -3382,6 +4343,39 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "charge_id": {
+              "type": "string"
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "is_active",
+                  "payment_method_types",
+                  "settings"
+                ]
+              }
+            },
+            "is_active": {
+              "type": "boolean"
+            },
+            "payment_method_types": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              }
+            },
+            "previous_is_active": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -3446,11 +4440,18 @@
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "charge_id",
+            "amount_cents",
+            "currency"
           ]
         }
       },
@@ -3498,6 +4499,13 @@
                 "boleto",
                 "credit_card",
                 "debit"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "limited"
               ]
             }
           },
@@ -3555,6 +4563,10 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           "required": [
@@ -3611,12 +4623,40 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "integration_reference_cleared": {
+              "type": "boolean",
+              "const": true
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "full_name",
+                  "email",
+                  "phone",
+                  "address",
+                  "external_reference",
+                  "metadata"
+                ]
+              }
             }
           },
           "required": [
             "object",
             "id"
-          ]
+          ],
+          "not": {
+            "required": [
+              "integration_reference",
+              "integration_reference_cleared"
+            ]
+          }
         }
       },
       "required": [
@@ -3667,6 +4707,10 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           "required": [
@@ -3720,11 +4764,41 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "gross_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "net_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "destination_id": {
+              "type": "string"
+            },
+            "automatic": {
+              "type": "boolean"
+            },
+            "requested_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "gross_amount_cents",
+            "fee_cents",
+            "net_amount_cents",
+            "currency"
           ]
         }
       },
@@ -3776,6 +4850,61 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "statement_id": {
+              "type": "string"
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_origin": {
+              "type": "string",
+              "enum": [
+                "pix_refund",
+                "med"
+              ]
+            },
+            "refund_id": {
+              "type": "string"
+            },
+            "dispute_id": {
+              "type": "string"
+            },
+            "fee_refund_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "fee_refund_statement_id": {
+              "type": "string"
+            },
+            "refunded_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "remaining_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -3790,7 +4919,42 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "refund_origin": {
+                    "type": "string",
+                    "const": "med"
+                  }
+                },
+                "required": [
+                  "refund_origin"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "fee_refund_cents"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "ChargePartiallyRefundedWebhookEvent": {
       "type": "object",
@@ -3832,6 +4996,54 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "statement_id": {
+              "type": "string"
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "refund_origin": {
+              "type": "string",
+              "enum": [
+                "pix_refund",
+                "med"
+              ]
+            },
+            "refund_id": {
+              "type": "string"
+            },
+            "dispute_id": {
+              "type": "string"
+            },
+            "refunded_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "remaining_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -3846,7 +5058,32 @@
         "created_at",
         "environment",
         "data"
-      ]
+      ],
+      "not": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "refund_origin": {
+                "type": "string",
+                "const": "med"
+              }
+            },
+            "required": [
+              "refund_origin"
+            ]
+          }
+        },
+        "required": [
+          "environment",
+          "data"
+        ]
+      }
     },
     "WithdrawalDestinationChangedWebhookEvent": {
       "type": "object",
@@ -3884,6 +5121,20 @@
                 "boleto",
                 "credit_card",
                 "debit"
+              ]
+            },
+            "destination_id": {
+              "type": "string"
+            },
+            "previous_destination_id": {
+              "type": "string"
+            },
+            "change_reason": {
+              "type": "string",
+              "enum": [
+                "selected",
+                "removed",
+                "invalidated"
               ]
             }
           },
@@ -3942,18 +5193,40 @@
             "statement_id": {
               "type": "string"
             },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
             "credit_delta_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "confirmed_amount_cents": {
               "type": "integer",
               "format": "int64"
             },
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "financial_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "credit_delta_cents",
+            "currency"
           ]
         }
       },
@@ -4013,11 +5286,22 @@
             "currency": {
               "type": "string",
               "const": "BRL"
+            },
+            "charge_integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "dispatched_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
-            "id"
+            "id",
+            "charge_id",
+            "amount_cents",
+            "currency"
           ]
         }
       },
@@ -4066,6 +5350,34 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "observed_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "remaining_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "provider_updated_at": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
@@ -4119,6 +5431,35 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "changed_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "enabled",
+                  "minimum_amount_cents",
+                  "time"
+                ]
+              }
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "change_reason": {
+              "type": "string",
+              "enum": [
+                "destination_changed",
+                "destination_removed",
+                "destination_invalidated"
+              ]
+            },
+            "minimum_amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "time": {
+              "type": "string"
             }
           },
           "required": [
@@ -4175,13 +5516,52 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "amount_cents": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "payment_link_id": {
+              "type": "string"
+            },
+            "currency": {
+              "type": "string",
+              "const": "BRL"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "due_date": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "pix_expires_at": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           "required": [
             "object",
             "id",
             "payment_method"
-          ]
+          ],
+          "not": {
+            "type": "object",
+            "properties": {
+              "payment_method": {
+                "type": "string",
+                "not": {
+                  "type": "string",
+                  "const": "pix"
+                }
+              }
+            },
+            "required": [
+              "pix_expires_at",
+              "payment_method"
+            ]
+          }
         }
       },
       "required": [
@@ -4232,6 +5612,16 @@
                 "credit_card",
                 "debit"
               ]
+            },
+            "payment_link_id": {
+              "type": "string"
+            },
+            "integration_reference": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "failure_reason_code": {
+              "type": "string"
             }
           },
           "required": [
