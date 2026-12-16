@@ -952,11 +952,10 @@ export type UpdateChargeRequest = {
 /** Referência do pedido ou da cobrança no seu sistema. Omita para manter o valor atual; envie null ou texto vazio para removê-lo. Pode ser repetida em outras cobranças e é independente da referência do cliente. */
 "external_reference"?: string | null;
 /** Dados de integração da cobrança. Chaves diferenciam maiúsculas de minúsculas. Omitir ou enviar {} preserva os dados. Envie null no mapa para remover todos os pares ou null em uma chave para remover só essa chave. A chave webhook_order_reference segue um formato próprio. */
-"metadata"?: {
+"metadata"?: ({
 /** Referência do pedido enviada nos webhooks da cobrança. Use um código sem dados pessoais. */
 "webhook_order_reference"?: string | null;
-[key: string]: string | null;
-} | null;
+} & { [key: string]: string | null; }) | null;
 };
 export type ChargeRevoked = {
 /** Identificador público da cobrança. */
@@ -1010,11 +1009,10 @@ export type CreateChargeRequest = {
 /** Referência do pedido ou da cobrança no seu sistema. Null, vazio ou somente espaços deixam sem referência. Pode ser repetida e não evita cobranças duplicadas. É diferente da referência do cadastro do cliente. */
 "external_reference"?: string | null;
 /** Dados de integração da cobrança, em pares de chave e texto. Chaves diferenciam maiúsculas de minúsculas. Omitir ou enviar null ou {} cria a cobrança sem esses dados. Pares com valor null são omitidos. A chave webhook_order_reference segue um formato próprio. */
-"metadata"?: {
+"metadata"?: ({
 /** Referência do pedido enviada nos webhooks da cobrança. Use um código sem dados pessoais. */
 "webhook_order_reference"?: string | null;
-[key: string]: string | null;
-} | null;
+} & { [key: string]: string | null; }) | null;
 };
 export type ChargeCreated = {
 /** Identificador público da cobrança criada. */

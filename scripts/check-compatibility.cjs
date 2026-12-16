@@ -164,6 +164,14 @@ function declarationsFor(ts, file, moduleName) {
             type.types.some(part => part.kind === 'object' && Object.keys(part.members).length === 0))) keywords.add('string');
         types = types.filter(type => type.kind !== 'literal' || !keywords.has(type.type));
       }
+      // A generated dictionary may declare named optional fields in a separate type literal.
+      if (kind === 'intersection' && types.length === 2 && types.every(part => part.kind === 'object')) {
+        const index = types.find(part => Object.keys(part.members).length === 1 && part.members['[index:0]']?.kind === 'index');
+        const fields = types.find(part => part !== index);
+        if (index && Object.values(fields.members).every(member => member.kind === 'property')) {
+          return { kind: 'object', members: { ...fields.members, ...index.members } };
+        }
+      }
       return types.length === 1 ? types[0] : { kind, types };
     }
     if (ts.isArrayTypeNode(node)) return { kind: 'array', type: typeFor(node.elementType, bindings) };

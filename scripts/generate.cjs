@@ -121,12 +121,20 @@ function typeFor(schema, input = false) {
   }
   if (schema.type === 'array') return `${input ? '' : 'Readonly'}Array<${typeFor(schema.items || {}, input)}>`;
   if (schema.type === 'object' || schema.properties || schema.additionalProperties !== undefined) {
-    const properties = Object.entries(schema.properties || {}).map(([name, child]) => {
+    const fields = Object.entries(schema.properties || {});
+    const properties = fields.map(([name, child]) => {
       const doc = child.description ? `/** ${child.description.replace(/\*\//g, '* /').replace(/\s+/g, ' ')} */\n` : '';
       return `${doc}${input ? '' : 'readonly '}${JSON.stringify(name)}${schema.required?.includes(name) ? '' : '?'}: ${typeFor(child, input)};`;
     });
     if (schema.additionalProperties === true) properties.push(`${input ? '' : 'readonly '}[key: string]: unknown;`);
-    else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') properties.push(`${input ? '' : 'readonly '}[key: string]: ${typeFor(schema.additionalProperties, input)};`);
+    else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+      const indexType = typeFor(schema.additionalProperties, input);
+      const optional = fields.some(([name]) => !schema.required?.includes(name));
+      const index = `${input ? '' : 'readonly '}[key: string]: ${indexType};`;
+      // Keep optional fields separate from the index so omission does not widen its values.
+      if (optional) return `({\n${properties.join('\n')}\n} & { ${index} })`;
+      properties.push(index);
+    }
     return properties.length ? `{\n${properties.join('\n')}\n}` : 'Record<string, unknown>';
   }
   if (schema.type === 'integer' || schema.type === 'number') return 'number';
