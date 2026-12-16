@@ -25,6 +25,19 @@ function resolve(value) {
   return result;
 }
 
+function hasPresenceGuards(schema) {
+  if (schema.type !== 'object' || !schema.properties || Array.isArray(schema.properties) ||
+      !Array.isArray(schema.allOf) || !schema.allOf.length) return false;
+  return schema.allOf.every(clause => {
+    if (!clause || Object.keys(clause).length !== 1 || !Object.hasOwn(clause, 'not')) return false;
+    const exclusion = clause.not;
+    if (!exclusion || Object.keys(exclusion).length !== 1 || !Object.hasOwn(exclusion, 'required')) return false;
+    const fields = exclusion.required;
+    return Array.isArray(fields) && fields.length === 2 && fields[0] !== fields[1] &&
+      fields.every(field => typeof field === 'string' && Object.hasOwn(schema.properties, field));
+  });
+}
+
 function validateSchemaShape(schema, location, predicate = false) {
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)) throw new Error(`Unsupported schema at ${location}.`);
   const structural = ['type', 'properties', 'required', 'items', 'additionalProperties', 'anyOf', 'oneOf', 'allOf', 'not', 'enum', 'const', 'nullable'];
@@ -35,7 +48,7 @@ function validateSchemaShape(schema, location, predicate = false) {
     }
     return;
   }
-  if (Object.hasOwn(schema, 'allOf') || schema.nullable === true) {
+  if ((Object.hasOwn(schema, 'allOf') && !hasPresenceGuards(schema)) || schema.nullable === true) {
     throw new Error(`Unsupported schema composition at ${location}; review the SDK before updating the contract.`);
   }
   if (schema.$ref) {
@@ -98,7 +111,7 @@ function typeFor(schema, input = false) {
   }
   if (schema.oneOf) return 'string';
   if (schema.anyOf && !schema.type) return schema.anyOf.map(s => `(${typeFor(s, input)})`).join(' | ');
-  if (schema.allOf) return schema.allOf.map(s => `(${typeFor(s, input)})`).join(' & ');
+  if (schema.allOf && !hasPresenceGuards(schema)) return schema.allOf.map(s => `(${typeFor(s, input)})`).join(' & ');
   if (Array.isArray(schema.type)) return schema.type.map(type => typeFor({ ...schema, type }, input)).join(' | ');
   if (schema.type === 'null') return 'null';
   if (schema.const !== undefined) return JSON.stringify(schema.const);
@@ -108,12 +121,20 @@ function typeFor(schema, input = false) {
   }
   if (schema.type === 'array') return `${input ? '' : 'Readonly'}Array<${typeFor(schema.items || {}, input)}>`;
   if (schema.type === 'object' || schema.properties || schema.additionalProperties !== undefined) {
-    const properties = Object.entries(schema.properties || {}).map(([name, child]) => {
+    const fields = Object.entries(schema.properties || {});
+    const properties = fields.map(([name, child]) => {
       const doc = child.description ? `/** ${child.description.replace(/\*\//g, '* /').replace(/\s+/g, ' ')} */\n` : '';
       return `${doc}${input ? '' : 'readonly '}${JSON.stringify(name)}${schema.required?.includes(name) ? '' : '?'}: ${typeFor(child, input)};`;
     });
     if (schema.additionalProperties === true) properties.push(`${input ? '' : 'readonly '}[key: string]: unknown;`);
-    else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') properties.push(`${input ? '' : 'readonly '}[key: string]: ${typeFor(schema.additionalProperties, input)};`);
+    else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+      const indexType = typeFor(schema.additionalProperties, input);
+      const optional = fields.some(([name]) => !schema.required?.includes(name));
+      const index = `${input ? '' : 'readonly '}[key: string]: ${indexType};`;
+      // Keep optional fields separate from the index so omission does not widen its values.
+      if (optional) return `({\n${properties.join('\n')}\n} & { ${index} })`;
+      properties.push(index);
+    }
     return properties.length ? `{\n${properties.join('\n')}\n}` : 'Record<string, unknown>';
   }
   if (schema.type === 'integer' || schema.type === 'number') return 'number';
