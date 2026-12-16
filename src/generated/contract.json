@@ -1,7 +1,7 @@
 {
   "source": {
-    "revision": "2baeeae3fbd0d19bf10afa008ae7c050b5647bcb",
-    "sha256": "159a93fb2611e79e948afceee261e03b282e1e5007df471e158648061a9cfb8a"
+    "revision": "624ea75ad77456ee88aa13d1ea0794574d359055",
+    "sha256": "67a0687f7f69f9908a87ce8c652cd597a10eab676429bd2b1eab1f8ac4ebb476"
   },
   "services": {
     "accounts": {
@@ -1984,6 +1984,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -2061,7 +2064,14 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "integration_reference_cleared": {
+              "type": "boolean",
+              "const": true
+            },
+            "order_reference_cleared": {
               "type": "boolean",
               "const": true
             },
@@ -2091,7 +2101,17 @@
               "integration_reference",
               "integration_reference_cleared"
             ]
-          }
+          },
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "order_reference",
+                  "order_reference_cleared"
+                ]
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -2182,6 +2202,9 @@
             "integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "order_reference": {
+              "type": "string"
             },
             "due_date": {
               "type": "integer",
@@ -2314,6 +2337,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -2385,6 +2411,9 @@
             "integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "order_reference": {
+              "type": "string"
             },
             "due_date": {
               "type": "integer",
@@ -2468,6 +2497,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -2545,6 +2577,9 @@
             "charge_integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "charge_order_reference": {
+              "type": "string"
             }
           },
           "required": [
@@ -2636,6 +2671,9 @@
             "charge_integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "charge_order_reference": {
+              "type": "string"
             },
             "financial_at": {
               "type": "integer",
@@ -2749,6 +2787,9 @@
             "charge_integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "charge_order_reference": {
+              "type": "string"
             },
             "failure_reason_code": {
               "type": "string",
@@ -3568,6 +3609,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "charge_order_reference": {
+              "type": "string"
+            },
             "hold_statement_id": {
               "type": "string"
             },
@@ -4193,6 +4237,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -4444,6 +4491,9 @@
             "charge_integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "charge_order_reference": {
+              "type": "string"
             }
           },
           "required": [
@@ -4898,6 +4948,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -5036,6 +5089,9 @@
             "integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "order_reference": {
+              "type": "string"
             },
             "due_date": {
               "type": "integer",
@@ -5213,6 +5269,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -5290,6 +5349,9 @@
             "charge_integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "charge_order_reference": {
+              "type": "string"
             },
             "dispatched_at": {
               "type": "integer",
@@ -5374,6 +5436,9 @@
             "integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "order_reference": {
+              "type": "string"
             },
             "due_date": {
               "type": "integer",
@@ -5532,6 +5597,9 @@
               "type": "string",
               "format": "uuid"
             },
+            "order_reference": {
+              "type": "string"
+            },
             "due_date": {
               "type": "integer",
               "format": "int64"
@@ -5619,6 +5687,9 @@
             "integration_reference": {
               "type": "string",
               "format": "uuid"
+            },
+            "order_reference": {
+              "type": "string"
             },
             "failure_reason_code": {
               "type": "string"
@@ -5820,6 +5891,14 @@
               "string",
               "null"
             ]
+          },
+          "properties": {
+            "webhook_order_reference": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         }
       }
@@ -6013,6 +6092,14 @@
               "string",
               "null"
             ]
+          },
+          "properties": {
+            "webhook_order_reference": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         }
       },
@@ -6145,6 +6232,18 @@
         }
       },
       "additionalProperties": false
+    },
+    "ForbiddenErrorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "$ref": "#/components/schemas/ForbiddenError"
+        }
+      }
     },
     "CreateCustomerRequest": {
       "type": "object",
@@ -9498,6 +9597,34 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "ForbiddenError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "missing_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/FieldError"
+          }
         }
       }
     },
