@@ -2371,6 +2371,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_method": {
                           "abstract": false,
                           "kind": "property",
@@ -2582,6 +2593,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_method": {
                           "abstract": false,
                           "kind": "property",
@@ -2760,6 +2782,17 @@
                           "type": {
                             "kind": "keyword",
                             "name": "number"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
                           },
                           "visibility": "public"
                         },
@@ -3438,6 +3471,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_method": {
                           "abstract": false,
                           "kind": "property",
@@ -3860,6 +3904,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_link_id": {
                           "abstract": false,
                           "kind": "property",
@@ -4055,6 +4110,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_method": {
                           "abstract": false,
                           "kind": "property",
@@ -4230,6 +4296,17 @@
                             "kind": "literal",
                             "type": "string",
                             "value": "charge"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
                           },
                           "visibility": "public"
                         },
@@ -4441,6 +4518,17 @@
                             "kind": "literal",
                             "type": "string",
                             "value": "charge"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
                           },
                           "visibility": "public"
                         },
@@ -5144,6 +5232,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "paid_amount_cents": {
                           "abstract": false,
                           "kind": "property",
@@ -5372,6 +5471,17 @@
                             "kind": "literal",
                             "type": "string",
                             "value": "charge"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
                           },
                           "visibility": "public"
                         },
@@ -5783,6 +5893,17 @@
                           },
                           "visibility": "public"
                         },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "payment_link_id": {
                           "abstract": false,
                           "kind": "property",
@@ -5946,6 +6067,17 @@
                             "kind": "literal",
                             "type": "string",
                             "value": "charge"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
                           },
                           "visibility": "public"
                         },
@@ -6686,6 +6818,29 @@
                             "kind": "literal",
                             "type": "string",
                             "value": "charge"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
+                        "order_reference_cleared": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "literal",
+                            "type": "boolean",
+                            "value": true
                           },
                           "visibility": "public"
                         },
@@ -8031,6 +8186,26 @@
                                 }
                               },
                               "visibility": "public"
+                            },
+                            "webhook_order_reference": {
+                              "abstract": false,
+                              "kind": "property",
+                              "optional": true,
+                              "readonly": false,
+                              "type": {
+                                "kind": "union",
+                                "types": [
+                                  {
+                                    "kind": "keyword",
+                                    "name": "null"
+                                  },
+                                  {
+                                    "kind": "keyword",
+                                    "name": "string"
+                                  }
+                                ]
+                              },
+                              "visibility": "public"
                             }
                           }
                         }
@@ -8672,6 +8847,17 @@
               "type": {
                 "kind": "object",
                 "members": {
+                  "amount_cents": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": false,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
                   "cancel_redirect_url": {
                     "abstract": false,
                     "kind": "property",
@@ -8692,14 +8878,54 @@
                     },
                     "visibility": "public"
                   },
-                  "charge_id": {
+                  "description": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": true,
+                    "readonly": false,
+                    "type": {
+                      "kind": "union",
+                      "types": [
+                        {
+                          "kind": "keyword",
+                          "name": "null"
+                        },
+                        {
+                          "kind": "keyword",
+                          "name": "string"
+                        }
+                      ]
+                    },
+                    "visibility": "public"
+                  },
+                  "due_date": {
                     "abstract": false,
                     "kind": "property",
                     "optional": false,
                     "readonly": false,
                     "type": {
                       "kind": "keyword",
-                      "name": "string"
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
+                  "external_reference": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": true,
+                    "readonly": false,
+                    "type": {
+                      "kind": "union",
+                      "types": [
+                        {
+                          "kind": "keyword",
+                          "name": "null"
+                        },
+                        {
+                          "kind": "keyword",
+                          "name": "string"
+                        }
+                      ]
                     },
                     "visibility": "public"
                   },
@@ -8757,6 +8983,17 @@
                           "name": "string"
                         }
                       ]
+                    },
+                    "visibility": "public"
+                  },
+                  "title": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": false,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "string"
                     },
                     "visibility": "public"
                   }
@@ -11372,6 +11609,17 @@
                           },
                           "visibility": "public"
                         },
+                        "charge_order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "currency": {
                           "abstract": false,
                           "kind": "property",
@@ -12577,6 +12825,101 @@
                     "type": {
                       "kind": "keyword",
                       "name": "string"
+                    },
+                    "visibility": "public"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Raims.ForbiddenError": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "kind": "object",
+                "members": {
+                  "code": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "string"
+                    },
+                    "visibility": "public"
+                  },
+                  "details": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": true,
+                    "readonly": true,
+                    "type": {
+                      "arguments": [
+                        {
+                          "arguments": [],
+                          "kind": "reference",
+                          "name": "FieldError"
+                        }
+                      ],
+                      "kind": "reference",
+                      "name": "ReadonlyArray"
+                    },
+                    "visibility": "public"
+                  },
+                  "message": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "string"
+                    },
+                    "visibility": "public"
+                  },
+                  "missing_permissions": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": true,
+                    "readonly": true,
+                    "type": {
+                      "arguments": [
+                        {
+                          "kind": "keyword",
+                          "name": "string"
+                        }
+                      ],
+                      "kind": "reference",
+                      "name": "ReadonlyArray"
+                    },
+                    "visibility": "public"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Raims.ForbiddenErrorResponse": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "kind": "object",
+                "members": {
+                  "error": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "arguments": [],
+                      "kind": "reference",
+                      "name": "ForbiddenError"
                     },
                     "visibility": "public"
                   }
@@ -14502,8 +14845,17 @@
                     "optional": false,
                     "readonly": true,
                     "type": {
-                      "kind": "keyword",
-                      "name": "string"
+                      "kind": "union",
+                      "types": [
+                        {
+                          "kind": "keyword",
+                          "name": "null"
+                        },
+                        {
+                          "kind": "keyword",
+                          "name": "string"
+                        }
+                      ]
                     },
                     "visibility": "public"
                   },
@@ -14808,8 +15160,17 @@
                     "optional": false,
                     "readonly": true,
                     "type": {
-                      "kind": "keyword",
-                      "name": "string"
+                      "kind": "union",
+                      "types": [
+                        {
+                          "kind": "keyword",
+                          "name": "null"
+                        },
+                        {
+                          "kind": "keyword",
+                          "name": "string"
+                        }
+                      ]
                     },
                     "visibility": "public"
                   },
@@ -16611,6 +16972,17 @@
                           },
                           "visibility": "public"
                         },
+                        "charge_order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "currency": {
                           "abstract": false,
                           "kind": "property",
@@ -16760,6 +17132,17 @@
                           "visibility": "public"
                         },
                         "charge_integration_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
+                        "charge_order_reference": {
                           "abstract": false,
                           "kind": "property",
                           "optional": true,
@@ -17082,6 +17465,17 @@
                           "visibility": "public"
                         },
                         "charge_integration_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
+                        "charge_order_reference": {
                           "abstract": false,
                           "kind": "property",
                           "optional": true,
@@ -17452,6 +17846,17 @@
                           },
                           "visibility": "public"
                         },
+                        "charge_order_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
                         "currency": {
                           "abstract": false,
                           "kind": "property",
@@ -17612,6 +18017,17 @@
                           "visibility": "public"
                         },
                         "charge_integration_reference": {
+                          "abstract": false,
+                          "kind": "property",
+                          "optional": true,
+                          "readonly": true,
+                          "type": {
+                            "kind": "keyword",
+                            "name": "string"
+                          },
+                          "visibility": "public"
+                        },
+                        "charge_order_reference": {
                           "abstract": false,
                           "kind": "property",
                           "optional": true,
@@ -19968,6 +20384,26 @@
                                     }
                                   ]
                                 }
+                              },
+                              "visibility": "public"
+                            },
+                            "webhook_order_reference": {
+                              "abstract": false,
+                              "kind": "property",
+                              "optional": true,
+                              "readonly": false,
+                              "type": {
+                                "kind": "union",
+                                "types": [
+                                  {
+                                    "kind": "keyword",
+                                    "name": "null"
+                                  },
+                                  {
+                                    "kind": "keyword",
+                                    "name": "string"
+                                  }
+                                ]
                               },
                               "visibility": "public"
                             }
@@ -28148,6 +28584,32 @@
                 "arguments": [],
                 "kind": "reference",
                 "name": "commonjs:Raims.FinancialDocument"
+              }
+            }
+          }
+        },
+        "ForbiddenError": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "arguments": [],
+                "kind": "reference",
+                "name": "commonjs:Raims.ForbiddenError"
+              }
+            }
+          }
+        },
+        "ForbiddenErrorResponse": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "arguments": [],
+                "kind": "reference",
+                "name": "commonjs:Raims.ForbiddenErrorResponse"
               }
             }
           }
