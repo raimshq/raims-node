@@ -22,6 +22,7 @@ Methods, inputs, and responses for integrating with the Raims public API.
 | `charges.retrievePayment` | `GET /v1/charges/{id}/payment` | - | `PaymentReceipt` |
 | `charges.retrieveReceipt` | `GET /v1/charges/{id}/receipt` | - | `FinancialDocument` |
 | `charges.retrieveBoleto` | `GET /v1/charges/{id}/boleto` | - | `FinancialDocument` |
+| `charges.retrieveBoletoLimits` | `GET /v1/charges/boleto/limits` | - | `BoletoLimits` |
 | `charges.createRefund` | `POST /v1/charges/{id}/refunds` | `CreateRefundParams` | `Refund` |
 | `charges.listRefunds` | `GET /v1/charges/{id}/refunds` | `ListChargeRefundsParams` | `RefundListResponse` |
 | `charges.retrieveRefundEligibility` | `GET /v1/charges/{id}/refund_eligibility` | - | `RefundEligibility` |
