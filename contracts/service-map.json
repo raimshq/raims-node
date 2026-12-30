@@ -22,6 +22,7 @@
     "retrievePayment": "GetChargePayment",
     "retrieveReceipt": "GetChargeReceipt",
     "retrieveBoleto": "GetChargeBoleto",
+    "retrieveBoletoLimits": "GetBoletoLimits",
     "createRefund": "CreateRefund",
     "listRefunds": "ListChargeRefunds",
     "retrieveRefundEligibility": "GetRefundEligibility",

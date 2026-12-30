@@ -1,7 +1,7 @@
 {
   "source": {
-    "revision": "27cb63780cb6d651f7c1cb7c6af3cf2daf4b6ee7",
-    "sha256": "b817c33774059668359a94e33c5dfd3a0ba2fd57d475001eb51e2d6ebe32227f"
+    "revision": "22624928e7b604dfaf5784b44cd7e586c11fc3f8",
+    "sha256": "e51a593d096ae1c950fd99d5902858913f8115502cd1b99150f8c0271e55d000"
   },
   "services": {
     "accounts": {
@@ -27,6 +27,7 @@
       "retrievePayment": "GetChargePayment",
       "retrieveReceipt": "GetChargeReceipt",
       "retrieveBoleto": "GetChargeBoleto",
+      "retrieveBoletoLimits": "GetBoletoLimits",
       "createRefund": "CreateRefund",
       "listRefunds": "ListChargeRefunds",
       "retrieveRefundEligibility": "GetRefundEligibility",
@@ -561,6 +562,22 @@
       "responses": {
         "200": {
           "$ref": "#/components/schemas/Balance"
+        }
+      },
+      "paginated": false
+    },
+    "GetBoletoLimits": {
+      "id": "GetBoletoLimits",
+      "method": "GET",
+      "path": "/v1/charges/boleto/limits",
+      "pathParams": [],
+      "query": {},
+      "body": false,
+      "idempotency": false,
+      "maxBodyBytes": null,
+      "responses": {
+        "200": {
+          "$ref": "#/components/schemas/BoletoLimits"
         }
       },
       "paginated": false
@@ -6951,6 +6968,25 @@
         }
       }
     },
+    "BoletoLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limits"
+      ],
+      "properties": {
+        "limits": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/BoletoMonthLimits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
     "PaymentReceipt": {
       "type": "object",
       "additionalProperties": false,
@@ -9742,6 +9778,39 @@
             "integer",
             "null"
           ],
+          "format": "int64"
+        }
+      }
+    },
+    "BoletoMonthLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "month",
+        "monthly_limit",
+        "reserved",
+        "consumed",
+        "remaining",
+        "period_ends_at"
+      ],
+      "properties": {
+        "month": {
+          "type": "string"
+        },
+        "monthly_limit": {
+          "type": "integer"
+        },
+        "reserved": {
+          "type": "integer"
+        },
+        "consumed": {
+          "type": "integer"
+        },
+        "remaining": {
+          "type": "integer"
+        },
+        "period_ends_at": {
+          "type": "integer",
           "format": "int64"
         }
       }
