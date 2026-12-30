@@ -2465,6 +2465,119 @@
             }
           }
         },
+        "Raims.BoletoLimits": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "kind": "object",
+                "members": {
+                  "limits": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "union",
+                      "types": [
+                        {
+                          "arguments": [],
+                          "kind": "reference",
+                          "name": "BoletoMonthLimits"
+                        },
+                        {
+                          "kind": "keyword",
+                          "name": "null"
+                        }
+                      ]
+                    },
+                    "visibility": "public"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Raims.BoletoMonthLimits": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "kind": "object",
+                "members": {
+                  "consumed": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
+                  "month": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "string"
+                    },
+                    "visibility": "public"
+                  },
+                  "monthly_limit": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
+                  "period_ends_at": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
+                  "remaining": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  },
+                  "reserved": {
+                    "abstract": false,
+                    "kind": "property",
+                    "optional": false,
+                    "readonly": true,
+                    "type": {
+                      "kind": "keyword",
+                      "name": "number"
+                    },
+                    "visibility": "public"
+                  }
+                }
+              }
+            }
+          }
+        },
         "Raims.BoletoOverpaymentReceivedWebhookEvent": {
           "facets": {
             "type": {
@@ -7225,6 +7338,46 @@
                                 "arguments": [],
                                 "kind": "reference",
                                 "name": "FinancialDocument"
+                              }
+                            ],
+                            "kind": "reference",
+                            "name": "Response"
+                          }
+                        ],
+                        "kind": "reference",
+                        "name": "Promise"
+                      }
+                    }
+                  ],
+                  "visibility": "public"
+                },
+                "retrieveBoletoLimits": {
+                  "abstract": false,
+                  "kind": "method",
+                  "optional": false,
+                  "signatures": [
+                    {
+                      "generic": [],
+                      "parameters": [
+                        {
+                          "optional": true,
+                          "rest": false,
+                          "thisParameter": false,
+                          "type": {
+                            "arguments": [],
+                            "kind": "reference",
+                            "name": "RequestOptions"
+                          }
+                        }
+                      ],
+                      "returns": {
+                        "arguments": [
+                          {
+                            "arguments": [
+                              {
+                                "arguments": [],
+                                "kind": "reference",
+                                "name": "BoletoLimits"
                               }
                             ],
                             "kind": "reference",
@@ -27530,6 +27683,32 @@
             }
           }
         },
+        "BoletoLimits": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "arguments": [],
+                "kind": "reference",
+                "name": "commonjs:Raims.BoletoLimits"
+              }
+            }
+          }
+        },
+        "BoletoMonthLimits": {
+          "facets": {
+            "type": {
+              "generic": [],
+              "kind": "type",
+              "type": {
+                "arguments": [],
+                "kind": "reference",
+                "name": "commonjs:Raims.BoletoMonthLimits"
+              }
+            }
+          }
+        },
         "BoletoOverpaymentReceivedWebhookEvent": {
           "facets": {
             "type": {
@@ -30642,6 +30821,10 @@
             "kind": "function"
           },
           "retrieveBoleto": {
+            "arity": 0,
+            "kind": "function"
+          },
+          "retrieveBoletoLimits": {
             "arity": 0,
             "kind": "function"
           },
